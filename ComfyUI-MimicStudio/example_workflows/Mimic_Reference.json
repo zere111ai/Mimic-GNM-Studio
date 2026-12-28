@@ -1,0 +1,224 @@
+{
+  "id": "cd76b19f-8b30-41b4-9712-d6de61b08873",
+  "revision": 0,
+  "last_node_id": 4,
+  "last_link_id": 3,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "LoadImage",
+      "pos": [
+        250,
+        55
+      ],
+      "size": [
+        275,
+        400
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "portrait.png",
+        "image"
+      ],
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            1
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": [],
+          "slot_index": 1
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "MimicGNMReference",
+      "pos": [
+        570,
+        55
+      ],
+      "size": [
+        310,
+        195
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "MimicGNMReference"
+      },
+      "widgets_values": [
+        1.0
+      ],
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 1
+        },
+        {
+          "name": "image_2",
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "name": "image_3",
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "name": "image_4",
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "name": "image_5",
+          "type": "IMAGE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "identity",
+          "type": "MIMIC_GNM_IDENTITY",
+          "links": [
+            2
+          ],
+          "slot_index": 0
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "MimicGNMPreview",
+      "pos": [
+        930,
+        55
+      ],
+      "size": [
+        390,
+        485
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "MimicGNMPreview"
+      },
+      "widgets_values": [
+        "Azure"
+      ],
+      "inputs": [
+        {
+          "name": "identity",
+          "type": "MIMIC_GNM_IDENTITY",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "name": "identity",
+          "type": "MIMIC_GNM_IDENTITY",
+          "links": [
+            3
+          ],
+          "slot_index": 0
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "MimicGNMExport",
+      "pos": [
+        1370,
+        55
+      ],
+      "size": [
+        365,
+        218
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "MimicGNMExport"
+      },
+      "widgets_values": [
+        "Character",
+        "Azure"
+      ],
+      "inputs": [
+        {
+          "name": "identity",
+          "type": "MIMIC_GNM_IDENTITY",
+          "link": 3
+        }
+      ],
+      "outputs": [
+        {
+          "name": "glb_path",
+          "type": "STRING",
+          "links": [],
+          "slot_index": 0
+        },
+        {
+          "name": "identity_path",
+          "type": "STRING",
+          "links": [],
+          "slot_index": 1
+        }
+      ]
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      2,
+      0,
+      "IMAGE"
+    ],
+    [
+      2,
+      2,
+      0,
+      3,
+      0,
+      "MIMIC_GNM_IDENTITY"
+    ],
+    [
+      3,
+      3,
+      0,
+      4,
+      0,
+      "MIMIC_GNM_IDENTITY"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.75,
+      "offset": [
+        40,
+        80
+      ]
+    }
+  },
+  "version": 0.4
+}

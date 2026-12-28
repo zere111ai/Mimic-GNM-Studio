@@ -1,0 +1,36 @@
+{
+  "name": "@baitouwuya/webgpu-xpbd",
+  "version": "0.1.0",
+  "description": "WebGPU XPBD reduced-guide dynamics for strands and hair cards",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/baitouwuya/blender-gpu-xpbd",
+    "directory": "packages/webgpu-xpbd"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist/",
+    "README.md",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./abi": {
+      "types": "./dist/abi.d.ts",
+      "import": "./dist/abi.js"
+    }
+  },
+  "devDependencies": {
+    "@webgpu/types": "0.1.74",
+    "typescript": "5.9.3"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node scripts/emit.mjs",
+    "test": "node --test tests/solver.test.mjs"
+  }
+}

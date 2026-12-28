@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>Mimic · 面捕工作室</title>
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./studio.css">
+<header><strong><i data-lucide="scan-face"></i>Mimic</strong><span>面捕工作室</span><small><i data-lucide="shield-check"></i> 摄像头本地处理</small><button id="help"><i data-lucide="circle-help"></i>使用指南</button></header>
+<main>
+<section class="source"><h3><i data-lucide="video"></i>捕捉源 <em id="status">静态预览</em></h3>
+<div class="feed"><video muted playsinline></video><canvas id="mesh" width="640" height="480"></canvas><b id="tag">IDLE</b></div>
+<button id="start"><i data-lucide="video"></i><span>开启摄像头</span></button>
+<p id="msg">仅使用视频，无需麦克风权限</p>
+<label>模拟动画<input id="demo" type="checkbox"></label><hr><h3><i data-lucide="activity"></i>表情数据</h3><div id="meters"></div></section>
+<section id="stage"><h3><i data-lucide="box"></i>角色预览 <em id="fps"></em></h3><img id="original" alt="原图" hidden><div id="scene"><img id="overlay" alt="" hidden></div>
+<footer><button id="pause" title="暂停 / 播放"><i data-lucide="pause"></i></button><span id="name">GNM v4</span><div id="modes"><button id="skinMode">贴图</button><button id="silver">Silver</button><button id="wire">Wireframe</button></div><button id="reset" title="恢复视角"><i data-lucide="scan"></i></button><button id="full" title="全屏"><i data-lucide="maximize"></i></button></footer></section>
+<section class="settings"><h3><i data-lucide="user-round"></i>脸型来源</h3>
+<div id="sources">
+<button id="cameraMode">摄像头</button><button id="builtin">内置</button><button id="photoMode">参考图</button>
+</div>
+<div id="cameraPanel" hidden><p id="calibration" role="status"></p><button id="recalibrate">重新采集</button></div>
+<div id="presetPanel"><div id="choices"><button id="male"><img alt="" src="./male.png">俊朗男生</button><button id="female"><img alt="" src="./female.png">清秀女生</button></div><p>约 20 岁 · 原创脸型</p></div>
+<div id="photoPanel" hidden>
+<button id="ref"><i data-lucide="image"></i>添加照片<small>0 / 5</small></button>
+<input hidden id="photo" multiple type="file" accept="image/jpeg,image/png,image/webp">
+<div id="profile" hidden>
+
+<input type="file" id="sideFile" hidden accept="image/jpeg,image/png,image/webp">
+
+<div id="engines"><button id="localFit" class="active">本地拟合</button><button id="gmrFit">GMR v4</button></div>
+<p id="engineNote">默认在本机处理。GMR 需确认后发送人脸裁剪图。</p>
+<div id="thumbs"></div>
+<div class="profileHelp"><p>≈ 为自动估计的转头角度，箭头表示朝向。接近侧面时可能低估。</p>
+<p>若只看见一侧眼睛且鼻尖位于轮廓线上，点照片下的「标为正侧面」，按图标记七点。普通斜侧照无需标记。</p>
+<button id="sideAdd">＋ 新增正侧照并标记七点</button></div><div class="identity"><span id="photoCount"></span><button id="clear">清空</button></div>
+<label for="strength">脸型强度<output>100%</output></label>
+<input id="strength" type="range" min="0" max="100" value="100">
+</div>
+<div id="comparison" hidden>
+<select id="which" aria-label="选择对比照片"></select>
+<div><button id="off" class="active">预览</button><button id="side">并排</button><button id="over">叠加</button></div>
+<label id="mix" hidden>透明度<input id="opacity" type="range" value="45"></label>
+</div><p id="hint" role="status">同一人 1–5 张，建议正面和左右 20–45°<br>请使用本人或经授权的照片</p>
+</div>
+<button id="upload"><i data-lucide="upload"></i>导入角色</button><input hidden type="file" id="file" accept=".glb,.vrm,.npz">
+<label><input type="checkbox" id="plainAvatar"> 仅加载网格和绑定，跳过贴图及 VRM 插件</label>
+<p id="notice" role="status">支持 GLB / VRM / GNM identity.npz</p>
+<div id="gnmActions" class="choices" hidden><button id="openShape">捏脸</button><button id="openTexture">上传贴图</button><button id="openHair">试戴发型</button></div>
+<a hidden id="avatarReport" download="Mimic-model-report.json">下载模型诊断报告</a>
+<div id="studio">
+<div id="splatBox" class="block" hidden>
+<h4>高斯预览 <small id="splatsN"></small></h4>
+<label for="radiusGS">点径 <input id="radiusGS" type="range" min="20" max="150" value="100"><output id="radiusValue">100%</output></label>
+<p>缩小点径可查看分布。眼球和舌头保留网格，GLB 导出原网格。</p>
+</div>
+<details id="materials"><summary>贴图与配色</summary>
+<label for="mapSize">皮肤贴图分辨率</label>
+<select id="mapSize"><option value="1024">1024 × 1024 · 标准</option><option value="2048">2048 × 2048 · 高清</option><option value="4096">4096 × 4096 · 4K</option></select>
+<button id="skinPhoto" class="primary">上传正面照 · 仅提取贴图</button>
+<input hidden id="skinPhotoFile" type="file" accept="image/png,image/jpeg,image/webp">
+<p id="skinStatus" role="status">保持当前脸型和绑定</p>
+<button id="fromPhoto">从正面参考图提取贴图</button>
+<p>高清模式占用更多显存。请先选择分辨率，再从近正面照提取或上传皮肤贴图。</p>
+<details id="alignment" open><summary>局部贴图校准</summary>
+<select aria-label="校准区域"></select>
+<div class="tweaks"></div>
+<button>重置当前区域</button>
+<p>垂直正值向上。鼻孔纹理建议保持 0%，开口大小和位置请在「手动调整脸型」中调节。</p>
+</details>
+<div id="layers"></div>
+<label>皮肤贴图强度<output>100%</output></label><input id="blend" type="range" value="100">
+<button id="template">下载皮肤 UV 模板</button><button id="resetPaint">恢复默认材质</button></details>
+<details><summary>手动调整脸型</summary><div id="sliders"></div><button id="resetShape">重置脸型调整</button></details>
+</div>
+<details id="saves"><summary>我的预设</summary>
+<input id="presetName" maxlength="32" placeholder="输入预设名称">
+<button id="savePreset">保存当前脸型和贴图</button>
+<p>仅存于本浏览器，含可识别的脸型和纹理。清除网站数据会删除预设。</p>
+<div id="list"></div></details>
+<p role="status" id="feedback"></p>
+<hr><h3><i data-lucide="sliders-horizontal"></i>驱动参数<button id="defaults" title="重置参数"><i data-lucide="rotate-ccw"></i></button></h3>
+<div id="ranges"></div><label>镜像显示<input type="checkbox" id="mirror" checked></label>
+<label>显示关键点<input type="checkbox" id="points"></label></section></main>
+<dialog><h3></h3><article></article><button>知道了</button></dialog>
+<dialog id="consent"><h3>使用 GMR v4 拟合</h3><article></article><form method="dialog"><button value="cancel">取消</button><button value="send">发送并拟合</button></form></dialog>
+<script type=module src="./main.js"></script></html>

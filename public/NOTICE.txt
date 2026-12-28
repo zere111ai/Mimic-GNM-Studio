@@ -1,0 +1,41 @@
+face.bin, identity.bin, preset thumbnails and face.json are derived from Google GNM OpenXR Head v4.0,
+Copyright 2026 Google LLC. Licensed under Apache 2.0 (licenses/mediapipe.txt).
+https://huggingface.co/google/gnm-v4
+Modified for Mimic by extracting and subdividing a facial mask and mouth,
+baking cavity shading, and quantizing expression deltas. Eyes are procedural.
+Identity bases are symmetrized, normalized and projected onto facial measurements.
+dense.bin contains symmetric quantized GNM identity deformations and an approximate transfer to the MediaPipe canonical landmark layout.
+Optional backend uses Google GMR v4 and GNM HEAD v4.0, Google LLC, Apache 2.0.
+https://huggingface.co/google/gmr-v4
+https://huggingface.co/google/gnm-v4
+The original model files are downloaded separately and are not shipped with the client.
+
+head.bin and head.json are derived from Google GNM Head v4.0, Copyright 2026
+Google LLC, Apache 2.0 (licenses/mediapipe.txt). Modified by Mimic to extract
+and subdivide the surrounding skin and tongue, quantize ten identity bases,
+and retain joint weights and five tongue components for interactive editing.
+Release builds gzip the binary data and MediaPipe WASM files as .pack files.
+Sparse face indices are delta coded. Identity offsets use 16-bit fixed point.
+
+AnyHair v1.4.0, Copyright 2026 baitouwuya, Apache-2.0 (anyhair/LICENSE)
+https://github.com/baitouwuya/any-hair/tree/d4b42fa2169becd43d9fc258d6919e01d6c1affc
+Bundled mesh_to_groom WASM and loader (modified for per-job worker pools up to 8).
+blue.glb is tests/fixtures/blue_hair_3d_model.glb. demo.bin.pack contains
+8,400 render strands computed from that mesh. Worker and Three.js adapter by Mimic.
+The 27 styles follow web/public/samples/manifest.json at the same commit.
+Mimic resized and encoded thumbnails as WebP, removed textures, simplified,
+quantized and compressed sample geometry and adjusted fits for GNM.
+The quick demo uses quantized strand positions. Meshoptimizer 0.22 by
+Arseny Kapoulkine is used for mesh compression (licenses/meshoptimizer.txt).
+Head Hair style defaults and solver budgets adapted from AnyHair web/src/main.ts.
+
+AnyHair WebGPU renderer, shaders, mesh loader and solver worker from the
+same revision, adapted for the GNM camera, depth prepass, frame scheduling
+and WASM32. @baitouwuya/webgpu-xpbd (licenses/xpbd.txt).
+Draco decoder, Copyright The Draco Authors, Apache 2.0 (licenses/xpbd.txt).
+https://github.com/google/draco
+Basis Universal transcoder by Binomial LLC, Apache 2.0 (licenses/xpbd.txt). https://github.com/BinomialLLC/basis_universal
+gnm-link.gz and optional gnm-identity.gz contain derived topology and quantized
+identity and joint bases from Google GNM v4 HEAD, Copyright 2026 Google LLC
+under Apache 2.0 (licenses/mediapipe.txt). No photo or subject data included.
+fflate 0.8.2, Copyright 2020 Arjun Barrett, MIT (licenses/fflate.txt).

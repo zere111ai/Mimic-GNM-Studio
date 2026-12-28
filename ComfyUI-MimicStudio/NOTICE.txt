@@ -1,0 +1,7 @@
+Google GNM, GMR, GLR v4, Copyright Google LLC, Apache License 2.0 (runtime/LICENSE).
+runtime/gnm source from https://github.com/zere111ai/ComfyUI-LHNodes/tree/424f6b75f837889d1e822e17cea405190fde5d4c/gnm_studio/runtime
+Original Google GNM https://github.com/google/GNM
+Local worker and integration adapted for independent photos and sampled clips, based on LHNodes GNM Studio.
+openxr.npz contains reduced, quantized Google GNM v4 OpenXR Head expression deltas, topology and Mimic mappings. Original SHA256 92b12b276fa9612c529ff58ff68847691ba31ec3551f498f8f7e32a5dc544229.
+https://huggingface.co/google/gnm-v4
+Bundled Three.js and loaders under MIT, see THREE-LICENSE.txt.

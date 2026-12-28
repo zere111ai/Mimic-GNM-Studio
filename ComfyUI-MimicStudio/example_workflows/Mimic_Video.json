@@ -1,0 +1,266 @@
+{
+  "id": "0b754c46-ab93-4887-9d35-dab9147ea461",
+  "revision": 0,
+  "last_node_id": 5,
+  "last_link_id": 4,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "LoadVideo",
+      "pos": [
+        0,
+        55
+      ],
+      "size": [
+        270,
+        405
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "LoadVideo"
+      },
+      "widgets_values": [
+        "driver.mp4"
+      ],
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "VIDEO",
+          "type": "VIDEO",
+          "links": [
+            1
+          ],
+          "slot_index": 0
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "GetVideoComponents",
+      "pos": [
+        310,
+        55
+      ],
+      "size": [
+        215,
+        155
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "GetVideoComponents"
+      },
+      "widgets_values": [],
+      "inputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": [
+            2
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "links": [],
+          "slot_index": 1
+        },
+        {
+          "name": "fps",
+          "type": "FLOAT",
+          "links": [],
+          "slot_index": 2
+        },
+        {
+          "name": "bit_depth",
+          "type": "COMBO",
+          "links": [],
+          "slot_index": 3
+        },
+        {
+          "name": "color_space",
+          "type": "COMBO",
+          "links": [],
+          "slot_index": 4
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "MimicGNMVideo",
+      "pos": [
+        570,
+        55
+      ],
+      "size": [
+        310,
+        140
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "MimicGNMVideo"
+      },
+      "widgets_values": [
+        12,
+        1.0
+      ],
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "name": "identity",
+          "type": "MIMIC_GNM_IDENTITY",
+          "links": [
+            3
+          ],
+          "slot_index": 0
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "MimicGNMPreview",
+      "pos": [
+        930,
+        55
+      ],
+      "size": [
+        390,
+        485
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "MimicGNMPreview"
+      },
+      "widgets_values": [
+        "Azure"
+      ],
+      "inputs": [
+        {
+          "name": "identity",
+          "type": "MIMIC_GNM_IDENTITY",
+          "link": 3
+        }
+      ],
+      "outputs": [
+        {
+          "name": "identity",
+          "type": "MIMIC_GNM_IDENTITY",
+          "links": [
+            4
+          ],
+          "slot_index": 0
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "MimicGNMExport",
+      "pos": [
+        1370,
+        55
+      ],
+      "size": [
+        365,
+        218
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "MimicGNMExport"
+      },
+      "widgets_values": [
+        "Character",
+        "Azure"
+      ],
+      "inputs": [
+        {
+          "name": "identity",
+          "type": "MIMIC_GNM_IDENTITY",
+          "link": 4
+        }
+      ],
+      "outputs": [
+        {
+          "name": "glb_path",
+          "type": "STRING",
+          "links": [],
+          "slot_index": 0
+        },
+        {
+          "name": "identity_path",
+          "type": "STRING",
+          "links": [],
+          "slot_index": 1
+        }
+      ]
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      2,
+      0,
+      "VIDEO"
+    ],
+    [
+      2,
+      2,
+      0,
+      3,
+      0,
+      "IMAGE"
+    ],
+    [
+      3,
+      3,
+      0,
+      4,
+      0,
+      "MIMIC_GNM_IDENTITY"
+    ],
+    [
+      4,
+      4,
+      0,
+      5,
+      0,
+      "MIMIC_GNM_IDENTITY"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.75,
+      "offset": [
+        40,
+        80
+      ]
+    }
+  },
+  "version": 0.4
+}
