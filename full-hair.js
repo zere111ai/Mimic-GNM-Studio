@@ -1,7 +1,6 @@
 import files from './full-models.json'
 import {preset} from './groom-library'
 const $=id=>document.getElementById(id)
-const url='https://raw.githubusercontent.com/baitouwuya/any-hair/d4b42fa2169becd43d9fc258d6919e01d6c1affc/web/public/samples/'
 const local=new Map()
 async function cache(method,...args){
  const db=await new Promise((resolve,reject)=>{
@@ -27,7 +26,7 @@ export function fullLibrary(run){
  const grid=$('ahGallery'),known=new Set()
  let chosen
  grid.insertAdjacentHTML('afterend',`<div id="qualityLegend"><span>简化版</span><span>完整版</span></div>
- <div class="choices" id="qualityActions"><button id="loadHD">上传完整版</button><input id="fullFile" type="file" accept=".glb" hidden><button id="getHD" disabled>下载当前原版</button><button id="dropHD" hidden>移除缓存</button></div>
+ <div class="choices" id="qualityActions"><button id="loadHD">上传完整版</button><input id="fullFile" type="file" accept=".glb" hidden><button id="getHD" hidden disabled>下载当前原版</button><button id="dropHD" hidden>移除缓存</button></div>
  <p id="fullName"></p>`)
  function mark(id,hd){
   const button=grid.querySelector('[data-id="'+id+'"]')
@@ -47,6 +46,10 @@ export function fullLibrary(run){
  }
  for(const id in files)mark(id,false)
  cache('getAllKeys').then(ids=>{for(const id of ids)mark(id,true)}).catch(()=>{})
+ // Auto-detect bundled offline HD hair pack (present in Full HD release, absent in Toy Lite release)
+ fetch('./anyhair/full/manifest.json').then(r=>r.ok?r.json():null).then(list=>{
+  if(Array.isArray(list))for(const id of list)mark(id,true)
+ }).catch(()=>{})
  $('loadHD').onclick=()=>$('fullFile').click()
  $('fullFile').onchange=e=>{
   const file=e.target.files[0];e.target.value=''
@@ -71,10 +74,14 @@ export function fullLibrary(run){
    if(file.size!==size)throw Error('文件大小与官方版本不符')
    bytes=await file.arrayBuffer()
   }else if(mode==='download'){
-   const response=await fetch(url+name,{signal,credentials:'omit'})
-   if(!response.ok)throw Error('下载失败，请使用本地完整版文件')
-   bytes=await response.arrayBuffer()
-  }else bytes=local.get(id)||await cache('get',id)
+   throw Error('在线版不支持拉取站外高清包，请使用内置 27 款发型或下载完整高清版')
+  }else{
+   bytes=local.get(id)||await cache('get',id)
+   if(!bytes){
+    const localRes=await fetch('./anyhair/full/'+name,{signal}).catch(()=>null)
+    if(localRes?.ok)bytes=await localRes.arrayBuffer()
+   }
+  }
   if(!bytes){mark(id,false);return null}
   await verify(id,bytes)
   signal.throwIfAborted()

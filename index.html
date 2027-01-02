@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>Mimic · 面捕工作室</title>
+<html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,"><title>Mimic · 面捕工作室</title>
 <link rel="stylesheet" href="./style.css">
 <link rel="stylesheet" href="./studio.css">
 <header><strong><i data-lucide="scan-face"></i>Mimic</strong><span>面捕工作室</span><small><i data-lucide="shield-check"></i> 摄像头本地处理</small><button id="help"><i data-lucide="circle-help"></i>使用指南</button></header>
@@ -16,7 +16,7 @@
 <button id="cameraMode">摄像头</button><button id="builtin">内置</button><button id="photoMode">参考图</button>
 </div>
 <div id="cameraPanel" hidden><p id="calibration" role="status"></p><button id="recalibrate">重新采集</button></div>
-<div id="presetPanel"><div id="choices"><button id="male"><img alt="" src="./male.png">俊朗男生</button><button id="female"><img alt="" src="./female.png">清秀女生</button></div><p>约 20 岁 · 原创脸型</p></div>
+<div id="presetPanel"><div id="choices"><button id="customHead" class="active"><img alt="" src="./female.png">精修头模</button><button id="male"><img alt="" src="./male.png">俊朗男生</button><button id="female"><img alt="" src="./female.png">清秀女生</button></div><p>内置 51 表情精修头模 & 原创 GNM 脸型</p></div>
 <div id="photoPanel" hidden>
 <button id="ref"><i data-lucide="image"></i>添加照片<small>0 / 5</small></button>
 <input hidden id="photo" multiple type="file" accept="image/jpeg,image/png,image/webp">
@@ -24,7 +24,7 @@
 
 <input type="file" id="sideFile" hidden accept="image/jpeg,image/png,image/webp">
 
-<div id="engines"><button id="localFit" class="active">本地拟合</button><button id="gmrFit">GMR v4</button></div>
+<div id="engines"><button id="localFit" class="active">本地拟合</button><button id="gmrFit" hidden>GMR v4</button></div>
 <p id="engineNote">默认在本机处理。GMR 需确认后发送人脸裁剪图。</p>
 <div id="thumbs"></div>
 <div class="profileHelp"><p>≈ 为自动估计的转头角度，箭头表示朝向。接近侧面时可能低估。</p>

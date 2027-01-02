@@ -16,6 +16,20 @@ import {FaceLandmarker,FilesetResolver} from '@mediapipe/tasks-vision'
 import {createIcons,ScanFace,ShieldCheck,CircleHelp,Video,Activity,Box,Pause,Play,Scan,Maximize,UserRound,Upload,Image,SlidersHorizontal,RotateCcw} from 'lucide'
 import {loadMask} from './mask'
 const $=id=>document.getElementById(id)
+// Bilibili Toy SDK safe-area adaptation (graceful no-op in regular browsers)
+try{
+ const toy=window.toy
+ const applyInsets=s=>{
+  const a=s?.safeAreaInsets;if(!a)return
+  const r=document.documentElement.style
+  if(typeof a.top==='number')r.setProperty('--toy-safe-top',a.top+'px')
+  if(typeof a.bottom==='number')r.setProperty('--toy-safe-bottom',a.bottom+'px')
+  if(typeof a.left==='number')r.setProperty('--toy-safe-left',a.left+'px')
+  if(typeof a.right==='number')r.setProperty('--toy-safe-right',a.right+'px')
+ }
+ if(toy?.getContainerState){const res=toy.getContainerState();if(res?.then)res.then(applyInsets).catch(()=>{});else applyInsets(res)}
+ toy?.onContainerChange?.(applyInsets)
+}catch{}
 const icons={ScanFace,ShieldCheck,CircleHelp,Video,Activity,Box,Pause,Play,Scan,Maximize,UserRound,Upload,Image,SlidersHorizontal,RotateCcw}
 createIcons({icons})
 const dialog=document.querySelector('dialog')
@@ -43,8 +57,8 @@ function displaySource(mode){
   $(panel).hidden=id!==mode
   $(id).classList.toggle('active',id===mode)
  }
- for(const id of ['male','female'])$(id).classList.toggle('active',id===selected)
- $('upload').classList.toggle('active',mode==='custom')
+ for(const id of ['customHead','male','female'])$(id)?.classList.toggle('active',id===selected)
+ $('upload').classList.toggle('active',mode==='custom'&&selected!=='customHead')
 }
 function useShape(profile,name){
  const next=mask(profile)
@@ -56,9 +70,29 @@ function preset(id){
  displaySource('builtin')
  useShape(presets[id],$(id).textContent)
 }
+async function loadBuiltInHead(){
+ selected='customHead'
+ displaySource('builtin')
+ $('notice').textContent='正在加载内置精修头模…'
+ try{
+  const r=await fetch('./preset-head.glb.dat')
+  if(!r.ok)throw Error('HTTP '+r.status)
+  const raw=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+  const file=new File([raw],'preset-head.glb',{type:'model/gltf-binary'})
+  const report={plain:false}
+  const next=await (await import('./avatar')).importAvatar(file,renderer,false,report)
+  setAvatar(next,'精修头模')
+  displaySource('builtin')
+  $('notice').textContent='已加载内置精修头模 · 支持 51 表情面捕、姿态调节与 27 款发型'
+ }catch(err){
+  console.error('Built-in head load error',err)
+  preset('female')
+ }
+}
+$('customHead').onclick=()=>loadBuiltInHead()
 $('male').onclick=()=>preset('male')
 $('female').onclick=()=>preset('female')
-$('builtin').onclick=()=>preset(selected)
+$('builtin').onclick=()=>selected==='customHead'?loadBuiltInHead():preset(selected)
 function beginCapture(){
  collecting=true
  samples=[]
@@ -331,8 +365,11 @@ function setStyle(value=wire){
  $('splat').setAttribute('aria-pressed',String(gaussian))
  rig.blue=value==='blue'
  $('bars').hidden=!avatar.style
- $('resetRig').hidden=!avatar.style
- for(const b of $('tabs').children)b.disabled=!avatar.style
+ $('resetRig').hidden=false
+ for(const b of $('tabs').children){
+  const pane=b.dataset.pane
+  b.disabled=pane==='identity'?!avatar.style:(pane==='expression'?!avatar.style&&!avatar.hasExpressions:false)
+ }
  $('scope').hidden=!avatar.style
  $('blue').classList.toggle('active',rig.blue)
  avatar.style?.(wire===true,wire==='skin'||gaussian?tools.maps():null)
@@ -362,7 +399,7 @@ function setAvatar(next,name){
  scene.remove(avatar.root)
  avatar.root.traverse(o=>{o.geometry?.dispose();for(const m of [o.material].flat())if(m){for(const v of Object.values(m))if(v?.isTexture&&!avatar.style)v.dispose();m.dispose()}})
  custom=!next.style;avatar=next;scene.add(next.root);reset();tools.bind();setStyle(wire)
- $("ah").hidden=custom
+ $("ah").hidden=!next.headMotion
 
  $('name').textContent=name||'GNM v4'
  $('notice').textContent=!next.style?'已加载 · 表情取决于模型绑定':'支持 GLB / VRM / GNM identity.npz'
@@ -413,7 +450,20 @@ $('pause').onclick=()=>{
  createIcons({icons})
 }
 const video=document.querySelector('video'),ctx=$('mesh').getContext('2d')
-let detector,stream,lastFrame=-1,canonical=[],target={},pose=new T.Quaternion(),q=pose.clone(),f={}
+let detector,stream,lastFrame=-1,canonical=[],target={},rawTarget={},neutralBaseline={},pose=new T.Quaternion(),q=pose.clone(),f={}
+$('start').insertAdjacentHTML('afterend','<button id="calNeutral" hidden style="margin-top:6px;width:100%">校准自然表情（闭嘴睁眼）</button>')
+$('calNeutral').onclick=()=>{
+ neutralBaseline={...rawTarget}
+ $('calNeutral').textContent='✓ 已校准自然表情（点击重新校准 / 双击清除）'
+ $('calNeutral').classList.add('active')
+ $('msg').textContent='已校准自然表情基准（双击按钮可清除校准）'
+}
+$('calNeutral').ondblclick=()=>{
+ neutralBaseline={}
+ $('calNeutral').textContent='校准自然表情（闭嘴睁眼）'
+ $('calNeutral').classList.remove('active')
+ $('msg').textContent='已清除自然表情校准'
+}
 fetch('./points.txt').then(r=>r.text()).then(s=>canonical=s.trim().split('\n').map(l=>new T.Vector3(...l.split(' ').map(Number)))).then(redraw)
 let comparison=null
 const overlay=$('overlay')
@@ -483,6 +533,8 @@ function stop(msg){
  stream?.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null
  $('demo').disabled=false;$('demo').checked=false;idle();compare('off')
  $('start').lastChild.textContent='开启摄像头'
+ $('calNeutral').hidden=true
+ neutralBaseline={}
  $('msg').textContent=msg||'仅使用视频，无需麦克风权限'
  lastFrame=-1;target={};pose.identity()
  if(source==='cameraMode'){
@@ -499,14 +551,15 @@ $('start').onclick=async()=>{
  try{
   if(!navigator.mediaDevices)throw Error()
   detector??=await FaceLandmarker.createFromOptions(await visionFiles(FilesetResolver),{
-   baseOptions:{modelAssetPath:'./face.task'},runningMode:'VIDEO',numFaces:1,outputFaceBlendshapes:true,outputFacialTransformationMatrixes:true})
-  stream=await navigator.mediaDevices.getUserMedia({video:{width:640,height:480},audio:false})
+   baseOptions:{modelAssetPath:'./face.dat'},runningMode:'VIDEO',numFaces:1,outputFaceBlendshapes:true,outputFacialTransformationMatrixes:true})
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:480},height:{ideal:360}},audio:false})
   stream.getVideoTracks()[0].onended=()=>stop('摄像头已断开')
   video.srcObject=stream;await video.play();redraw();takes.sync()
   $('demo').disabled=true;$('demo').checked=false;neutral();compare('off');$('pause').hidden=false
   if(source==='cameraMode'&&collecting)beginCapture()
   $('start').lastChild.textContent='关闭摄像头'
-  $('msg').textContent='请保持脸部在画面中央'
+  $('calNeutral').hidden=false
+  $('msg').textContent='请保持脸部在画面中央；若自然状态微张嘴或眯眼，点上方校准'
   $('tag').textContent='LIVE'
  }catch(e){console.error(e);stop(detector?'请检查摄像头、权限及 HTTPS 连接':'面捕初始化失败，请使用新版 Chrome 和 HTTPS 或 localhost')}
  finally{$('start').disabled=false}
@@ -534,7 +587,11 @@ function sample(t){
   target={};pose.identity()
   captureFrame(result)
   if(!face)return
-  for(const c of result.faceBlendshapes[0].categories)target[c.categoryName]=c.score
+  for(const c of result.faceBlendshapes[0].categories){
+   rawTarget[c.categoryName]=c.score
+   const b=c.categoryName==='mouthClose'?0:(neutralBaseline[c.categoryName]||0)
+   target[c.categoryName]=b>0.01?Math.max(0,(c.score-b)/Math.max(0.2,1-b)):c.score
+  }
   pose.setFromRotationMatrix(new T.Matrix4().fromArray(result.facialTransformationMatrixes[0].data)).normalize()
  }else{
   if(!$('demo').checked){
@@ -581,7 +638,7 @@ function frame(t){
    $(k).value=v;$(k).previousElementSibling.lastChild.textContent=Math.round(v*100)+'%'
   }
  }
- const showHair=groom.active&&rig.full&&avatar.headMotion&&rig.view==="solid"
+ const showHair=groom.active&&(custom||(rig.full&&rig.view==="solid"))&&!!avatar.headMotion
  rig.fitGroom=!!showHair
  const weights=replay?.weights??(comparison?{}:f)
  const rotation=replay?.q??(comparison?comparison.shape.rotation:groom.testPose(q,dt))
@@ -598,3 +655,4 @@ function frame(t){
  if(active||settling)setTimeout(redraw,Math.max(0,33-(performance.now()-t)-7))
 }
 redraw()
+loadBuiltInHead()

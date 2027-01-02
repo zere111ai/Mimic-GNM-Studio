@@ -4,7 +4,7 @@
 
 **Build a 3D head from photos or a short video, then animate it with a webcam.** Try a built-in character in the browser, or use the optional ComfyUI nodes to fit a head locally. Bring the result into the editor to sculpt facial features, apply a portrait texture, style the hair, and export a rigged GLB.
 
-[Editor guide (Chinese)](docs/guide.md) · [ComfyUI setup and troubleshooting (Chinese)](ComfyUI-MimicStudio/README.md) · [Photo workflow](ComfyUI-MimicStudio/example_workflows/Mimic_Reference.json) · [Video workflow](ComfyUI-MimicStudio/example_workflows/Mimic_Video.json)
+[Editor guide (Chinese)](docs/guide.md) · [Changelog](CHANGELOG.md) · [ComfyUI setup and troubleshooting (Chinese)](ComfyUI-MimicStudio/README.md) · [Photo workflow](ComfyUI-MimicStudio/example_workflows/Mimic_Reference.json) · [Video workflow](ComfyUI-MimicStudio/example_workflows/Mimic_Video.json)
 
 ![Textured head in the Mimic editor with a full-resolution blue hairstyle selected in the AnyHair library](docs/studio.png)
 
@@ -19,7 +19,18 @@
 | Capture and playback | Track one person in real time. Record the rendered video or save motion as JSON for later playback. Video formats depend on the browser. |
 | GLB export | Save the current pose as a static mesh or export a neutral head with 52 expression targets and bones for the neck, head, and both eyes. |
 
-## Quick start — browser editor 1.1
+## Release Downloads (v1.2.0)
+
+Two pre-built packages are provided on [GitHub Releases](https://github.com/zere111ai/Mimic-GNM-Studio/releases):
+
+| Edition | Archive | Size | Included Assets | Best For |
+| --- | --- | --- | --- | --- |
+| **Toy Lite (Compressed)** | `Mimic-GNM-Studio-Toy-Lite-v1.2.zip` | **~44.5 MB** (< 50 MB) | Compressed built-in 51-blendshape head (`12.96 MB` WebP + pruned morphs), 27 lightweight AnyHair styles, whitelisted `.dat` extensions, zero external links, mobile front-camera & safe-area support | Direct upload to **Bilibili Toy** or fast static web hosting |
+| **Full HD Edition** | `Mimic-GNM-Studio-Full-HD-v1.2.zip` | **~380 MB** | Lossless full-resolution 51-blendshape head (original PNG maps + unpruned morphs), all **27 offline full-resolution AnyHair GLB models** (loaded locally with zero network dependency), plus local launcher | Local desktop HD preview, offline demos, and high-quality recording |
+
+See [CHANGELOG.md](CHANGELOG.md) for the full v1.2.0 release notes.
+
+## Quick start — browser editor 1.2
 
 Install Node.js 22 or later and run these commands from the repository root. Basic editing and webcam tracking work without ComfyUI or additional model downloads.
 
@@ -58,4 +69,4 @@ The launcher opens http://127.0.0.1:3000/ by default and selects a free port if 
 
 Mimic uses [Google GNM](https://github.com/google/GNM), [GMR v4](https://huggingface.co/google/gmr-v4), [MediaPipe](https://github.com/google-ai-edge/mediapipe), [Three.js](https://threejs.org/), and [AnyHair](https://github.com/baitouwuya/any-hair). The ComfyUI runtime adapts code from [LHNodes GNM Studio](https://github.com/zere111ai/ComfyUI-LHNodes/tree/main/gnm_studio).
 
-For third-party sources, modifications, and licenses, see the [editor notices](public/NOTICE.txt), [license directory](public/licenses), [AnyHair license](public/anyhair/LICENSE), and [node notices](ComfyUI-MimicStudio/NOTICE.txt).
+For third-party sources, modifications, and licenses, see the [editor notices](public/NOTICE.txt), [license directory](public/licenses), [AnyHair license](public/anyhair/LICENSE.txt), and [node notices](ComfyUI-MimicStudio/NOTICE.txt).

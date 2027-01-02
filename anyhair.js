@@ -46,7 +46,7 @@ async function readMesh(file){
  return {points:new Float32Array(vertices),faces:new Int32Array(indices)}
 }
 async function demo(signal){
- const r=await fetch('./anyhair/demo.bin.pack',{signal})
+ const r=await fetch('./anyhair/demo.bin.dat',{signal})
  if(!r.ok)throw Error('Demo '+r.status)
  const b=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
  const [n,radius,x,y,z]=new Float32Array(b,0,5)
@@ -237,9 +237,11 @@ export function setupHair(redraw,reset){
   $('ahBase').parentElement.hidden=!mesh.children.length
   $('ahBase').onchange();$('ahColor').oninput()
   if(!keepFit)$('ahReset').click()
-  if(!$('headMode').classList.contains('active'))$('headMode').click()
-  if(!$('solid').classList.contains('active'))$('solid').click()
-  if($('skinMode').getAttribute('aria-pressed')!=='true')$('skinMode').click()
+  if(!$('scope').hidden){
+   if(!$('headMode').classList.contains('active'))$('headMode').click()
+   if(!$('solid').classList.contains('active'))$('solid').click()
+   if($('skinMode').getAttribute('aria-pressed')!=='true')$('skinMode').click()
+  }
   reset();redraw()
  }
  async function run(mode,id,file){
@@ -338,11 +340,18 @@ export function setupHair(redraw,reset){
   update(avatar,visible,dt,camera){
    if(!mesh)return
    if(!visible){if(mesh.parent)this.detach();return}
-   const {headQ,center,fit}=avatar.headMotion
-   if(mesh.parent!==avatar.root)avatar.root.add(mesh)
+   const {parent,headQ,center,fit,customSpace}=avatar.headMotion
+   const hostNode=parent||avatar.root
+   if(mesh.parent!==hostNode)hostNode.add(mesh)
    mesh.scale.copy(fit).multiplyScalar(sliders.size/100)
-   mesh.quaternion.copy(headQ).multiply(yaw.setFromAxisAngle(axis,sliders.yaw*Math.PI/180))
-   mesh.position.set(sliders.x,50+sliders.y,-64+sliders.z).sub(center).applyQuaternion(headQ).add(center)
+   if(customSpace){
+    // Parented directly under mixamorigHead via hairAnchor — inherits full head+neck rotation automatically!
+    mesh.quaternion.copy(yaw.setFromAxisAngle(axis,sliders.yaw*Math.PI/180))
+    mesh.position.set(sliders.x*fit.x,(32+sliders.y)*fit.y,(-18+sliders.z)*fit.z)
+   }else{
+    mesh.quaternion.copy(headQ).multiply(yaw.setFromAxisAngle(axis,sliders.yaw*Math.PI/180))
+    mesh.position.set(sliders.x,50+sliders.y,-64+sliders.z).sub(center).applyQuaternion(headQ).add(center)
+   }
    const moving=native.render(mesh,avatar,camera,true,panel.live())
    if(native.uses(mesh))return moving
    mesh.material.visible=true

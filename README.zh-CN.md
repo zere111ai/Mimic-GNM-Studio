@@ -4,7 +4,7 @@
 
 **用照片或短视频制作三维头模，再用普通摄像头驱动表情。** Mimic 将角色建模、外观编辑和实时面捕分成两个可以独立使用的工具。你可以直接在浏览器里试用内置角色，也可以用 ComfyUI 在本地拟合人物，把结果带回编辑器继续捏脸、贴图、做发型，最后导出带绑定的 GLB。
 
-[编辑器使用指南](docs/guide.md) · [ComfyUI 安装与排错](ComfyUI-MimicStudio/README.md) · [照片工作流](ComfyUI-MimicStudio/example_workflows/Mimic_Reference.json) · [视频工作流](ComfyUI-MimicStudio/example_workflows/Mimic_Video.json)
+[编辑器使用指南](docs/guide.md) · [更新日志](CHANGELOG.md) · [ComfyUI 安装与排错](ComfyUI-MimicStudio/README.md) · [照片工作流](ComfyUI-MimicStudio/example_workflows/Mimic_Reference.json) · [视频工作流](ComfyUI-MimicStudio/example_workflows/Mimic_Video.json)
 
 ![Mimic 全头贴图预览和 AnyHair 发型库，示例已加载蓝色高清发型](docs/studio.png)
 
@@ -19,7 +19,23 @@
 | 面捕与回放 | 单人摄像头实时驱动，可录制渲染视频或保存动作 JSON，导入动作后回放。视频格式取决于浏览器。 |
 | 资产导出 | 普通 GLB 保存当前姿势，带绑定 GLB 提供中性头模、52 个表情通道、头颈和双眼骨骼。 |
 
-## 快速开始 · 浏览器编辑器 1.1
+## 发行版本下载（v1.2.0）
+
+在 GitHub [Releases](https://github.com/zere111ai/Mimic-GNM-Studio/releases) 中提供两个独立打包版本，按使用场景选择：
+
+| 版本 | 打包文件 | 体积 | 包含内容 | 适用场景 |
+| --- | --- | --- | --- | --- |
+| **压缩版（Toy 轻量版）** | `Mimic-GNM-Studio-Toy-Lite-v1.2.zip` | **~44.5 MB**（< 50 MB） | 精简压缩内置 51 表情精修头模（12.96 MB WebP + 形态键优化）+ 27 款轻量 AnyHair 发型 + 全量 Toy 白名单后缀（`.dat`）+ 零外链 + 手机前置摄像头与安全区适配 | 直接上传 **B 站 Toy 平台** 或轻量静态站点托管 |
+| **完整高清版（Full HD）** | `Mimic-GNM-Studio-Full-HD-v1.2.zip` | **~380 MB** | 无损高清原版 51 表情头模（原始高清 PNG 贴图 + 全量形态键）+ 离线内置全部 **27 款 AnyHair 高清发型 GLB**（点击即用高清版，无需联网拉取）+ 本地一键启动器 | 本地桌面端高清体验、离线演示与高质量录屏 |
+
+### v1.2.0 核心更新
+- 新增默认内置的 **51 表情精修头模**，并保留原版 GNM 男/女头模切换；
+- 外部 GLB 头模全面解锁 **「表情」面板、「姿态」面板与 AnyHair 27 款发型骨骼绑定联动**；
+- 通过四元数共轭变换修复 Mixamo/Humanoit 骨骼头部旋转轴对齐（水平转头、点头、侧倾精准对应）；
+- 新增 `mouthClose` 补偿、眼唇防误触死区与 **「校准自然表情（闭嘴睁眼）」** 一键校准；
+- 详见 [CHANGELOG.md](CHANGELOG.md)。
+
+## 快速开始 · 浏览器编辑器 1.2
 
 安装 Node.js 22 或更新版本，在项目根目录运行以下命令。基础面捕和编辑功能可以独立使用，无需安装 ComfyUI 或下载推理权重。
 
@@ -58,4 +74,4 @@ python start_mimic.py
 
 项目使用 [Google GNM](https://github.com/google/GNM)、[GMR v4](https://huggingface.co/google/gmr-v4)、[MediaPipe](https://github.com/google-ai-edge/mediapipe)、[Three.js](https://threejs.org/) 和 [AnyHair](https://github.com/baitouwuya/any-hair)。ComfyUI 运行时代码基于 [LHNodes GNM Studio](https://github.com/zere111ai/ComfyUI-LHNodes/tree/main/gnm_studio) 适配。
 
-第三方代码和资源的来源、修改说明与许可见[编辑器声明](public/NOTICE.txt)、[许可证目录](public/licenses)、[AnyHair 许可](public/anyhair/LICENSE)和[节点声明](ComfyUI-MimicStudio/NOTICE.txt)。
+第三方代码和资源的来源、修改说明与许可见[编辑器声明](public/NOTICE.txt)、[许可证目录](public/licenses)、[AnyHair 许可](public/anyhair/LICENSE.txt)和[节点声明](ComfyUI-MimicStudio/NOTICE.txt)。

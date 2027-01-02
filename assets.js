@@ -1,5 +1,5 @@
 export async function binary(path){
- const response=await fetch(import.meta.env.PROD?path+'.pack':path)
+ const response=await fetch(import.meta.env.PROD?path+'.dat':path)
  if(!response.ok)throw Error('Failed to load '+path)
  if(!import.meta.env.PROD)return response.arrayBuffer()
  return new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()

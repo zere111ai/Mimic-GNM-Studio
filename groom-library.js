@@ -4,7 +4,7 @@ export const styles=[
  ...['p2','h35'].flatMap(group=>Array.from({length:12},(_,i)=>group+'_ex'+String(i+1).padStart(2,'0')))
 ]
 export async function unpack(id,signal){
- const r=await fetch('./anyhair/styles/'+id+'.mesh',{signal})
+ const r=await fetch('./anyhair/styles/'+id+'.dat',{signal})
  if(!r.ok)throw Error('AnyHair '+r.status)
  const buffer=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
  const {MeshoptDecoder}=await import('three/addons/libs/meshopt_decoder.module.js')

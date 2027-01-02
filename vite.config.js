@@ -1,15 +1,16 @@
-import {readFileSync,writeFileSync,unlinkSync} from 'node:fs'
+import {readFileSync,writeFileSync,unlinkSync,existsSync} from 'node:fs'
 import {gzipSync} from 'node:zlib'
 import {join} from 'node:path'
 
-// Keep raw inputs for development and repack only the release copies.
+// Keep raw inputs for development and repack only the release copies with Toy-whitelisted .dat extensions.
 const headers={'Cross-Origin-Opener-Policy':'same-origin','Cross-Origin-Embedder-Policy':'require-corp'}
-export default {server:{headers},preview:{headers},base:'./',build:{target:'esnext'},plugins:[{
+export default {server:{headers},preview:{headers},base:'./',build:{target:'esnext',sourcemap:false},plugins:[{
  name:'compress-head-assets',apply:'build',
  writeBundle({dir}){
   for(const name of ['identity.bin','face.bin','head.bin','dense.bin',
    'wasm/vision_wasm_internal.wasm','wasm/vision_wasm_nosimd_internal.wasm']){
    const file=join(dir,name)
+   if(!existsSync(file))continue
    let src=readFileSync(file)
    if(name==='face.bin'){
     // Delta code sorted sparse expression indices before gzip.
@@ -29,8 +30,13 @@ export default {server:{headers},preview:{headers},base:'./',build:{target:'esne
      return Math.round(v*16384)
     }).buffer)
    }
-   writeFileSync(file+'.pack',gzipSync(src,{level:9}))
+   writeFileSync(file+'.dat',gzipSync(src,{level:9}))
    unlinkSync(file)
+  }
+  // Remove ComfyUI/GMR-only .gz archives from Toy web build (saves 16.6 MB & avoids non-whitelisted .gz)
+  for(const drop of ['gnm-identity.gz','gnm-link.gz']){
+   const p=join(dir,drop)
+   if(existsSync(p))unlinkSync(p)
   }
  }
 }]}

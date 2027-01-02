@@ -116,7 +116,7 @@ export function reshape(base,profile,weights){
 }
 export async function createPhotoDetector(){
   return FaceLandmarker.createFromOptions(await visionFiles(FilesetResolver),{
-   baseOptions:{modelAssetPath:'./face.task'},runningMode:'IMAGE',numFaces:2,
+   baseOptions:{modelAssetPath:'./face.dat'},runningMode:'IMAGE',numFaces:2,
    outputFacialTransformationMatrixes:true,outputFaceBlendshapes:true
   })
 }
